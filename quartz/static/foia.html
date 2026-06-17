@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FOIA Request Generator · Notice the Map</title>
+<meta name="description" content="Generate a properly formatted, strategically scoped FOIA request. Client-side only, no tracking. You review and submit it yourself.">
+<style>
+  :root{
+    --bg:#0c0e12; --panel:#13161c; --panel2:#171b22; --line:#262c36;
+    --ink:#e7ebf0; --ink2:#9aa4b2; --faint:#5c6675;
+    --accent:#d8c08a; --ok:#6fae8f;
+    --mono:"SFMono-Regular",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  .wrap{max-width:880px;margin:0 auto;padding:0 18px}
+  header{border-bottom:1px solid var(--line);padding:28px 0 18px}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+  h1{margin:.3em 0 .1em;font-size:26px}
+  h1 .am{display:block;font-size:13px;font-weight:400;color:var(--ink2);margin-top:6px}
+  .note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:12px 14px;margin:18px 0;font-size:13px;color:var(--ink2)}
+  .note b{color:var(--ink)}
+
+  main{padding:8px 0 60px}
+  .field{margin:16px 0}
+  label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+  select,input[type=text],input[type=email],textarea{
+    width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+    padding:10px 12px;font-size:14px;font-family:var(--sans)}
+  textarea{font-family:var(--mono);font-size:12.5px;line-height:1.55;min-height:340px;white-space:pre-wrap}
+  .row{display:flex;gap:14px;flex-wrap:wrap}
+  .row .field{flex:1;min-width:220px}
+  .hint{font-size:12px;color:var(--faint);margin-top:6px}
+  .checks{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0}
+  .checks label{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-family:var(--sans);font-size:13px;color:var(--ink2);cursor:pointer}
+  .checks input{width:auto}
+  .btn{font-family:var(--mono);font-size:13px;border-radius:8px;padding:10px 16px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+  .btn:hover{border-color:#39414e}
+  .btn.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:600}
+  .btn.link{background:transparent;border-color:#2f5043;color:var(--ok);text-decoration:none;display:inline-block}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+  .out-wrap{display:none;margin-top:10px}
+  .copied{color:var(--ok);font-size:12px;font-family:var(--mono)}
+  footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 50px;color:var(--faint);font-size:12px}
+  footer code{font-family:var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">Notice the Map · Interventions</div>
+    <h1>FOIA Request Generator<span class="am">Pick a target, fill three fields, get a properly formatted public-records request. You review and submit it — this tool doesn't.</span></h1>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="note" id="strategy"></div>
+
+  <div class="field">
+    <label for="tpl">1 · Request type</label>
+    <select id="tpl"></select>
+    <div class="hint" id="tplHint"></div>
+  </div>
+
+  <div class="field">
+    <label for="agency">2 · Target agency</label>
+    <select id="agency"></select>
+    <div class="hint" id="agencyHint"></div>
+  </div>
+
+  <div class="field" id="domainField" hidden>
+    <label for="domain">3 · Which .gov domain / subject</label>
+    <input type="text" id="domain" list="domainList" placeholder="e.g. passports.gov">
+    <datalist id="domainList">
+      <option value="ndstudio.gov"><option value="passports.gov"><option value="trumprx.gov">
+      <option value="realfood.gov"><option value="techforce.gov"><option value="vote.gov">
+      <option value="genesis.energy.gov"><option value="retire.opm.gov"><option value="usadf.gov">
+    </datalist>
+  </div>
+
+  <div class="row">
+    <div class="field"><label for="name">Your name</label><input type="text" id="name" placeholder="Jane Q. Public"></div>
+    <div class="field"><label for="email">Your email</label><input type="email" id="email" placeholder="you@example.com"></div>
+  </div>
+  <div class="field"><label for="addr">Mailing address (optional)</label><input type="text" id="addr" placeholder="123 Main St, City, ST 00000"></div>
+
+  <div class="checks">
+    <label><input type="checkbox" id="fee" checked> Request fee waiver</label>
+    <label><input type="checkbox" id="exp" checked> Request expedited processing</label>
+  </div>
+  <div class="hint">Expedited processing is most reliably granted to journalists/organizations "primarily engaged in disseminating information," or where there's a threat to life or safety — a general requester may have it denied (the rest of the request still proceeds).</div>
+
+  <div class="actions"><button class="btn primary" id="gen">Generate request</button></div>
+
+  <div class="out-wrap" id="outWrap">
+    <div class="field"><label for="out">Your request (editable — review before sending)</label><textarea id="out" spellcheck="false"></textarea></div>
+    <div class="actions">
+      <button class="btn" id="copy">Copy</button>
+      <button class="btn" id="dl">Download .txt</button>
+      <a class="btn link" id="portal" href="https://www.foia.gov" target="_blank" rel="noopener">Submit at FOIA.gov →</a>
+      <span class="copied" id="copied" hidden>copied</span>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    Client-side only — nothing you type leaves your browser, no analytics, no network calls. The "Submit" button just opens <code>foia.gov</code>; you file it yourself. Please don't fire identical mass copies at one office — agencies deprioritize duplicates. Pick a target that fits you.
+  </div>
+</footer>
+
+<script src="foia-data.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const agencyById = id => FOIA.agencies.find(a => a.id === id);
+  const tplById = id => FOIA.templates.find(t => t.id === id);
+  const usesDomain = t => (t.subject + t.records).includes("{{DOMAIN}}");
+
+  $("strategy").innerHTML = "<b>Strategy:</b> " + FOIA.meta.principle + " <b style='color:var(--accent)'>Note:</b> " + FOIA.meta.do_not;
+
+  // populate templates
+  FOIA.templates.forEach(t => { const o=document.createElement("option"); o.value=t.id; o.textContent=t.title; $("tpl").appendChild(o); });
+
+  function refreshTemplate(){
+    const t = tplById($("tpl").value);
+    $("tplHint").textContent = "Filed to: " + t.targets.map(id => agencyById(id) ? agencyById(id).name : id).join(" · ");
+    // agencies for this template
+    $("agency").innerHTML = "";
+    t.targets.forEach(id => { const a=agencyById(id); if(!a) return; const o=document.createElement("option"); o.value=a.id; o.textContent=a.name; $("agency").appendChild(o); });
+    refreshAgency();
+    $("domainField").hidden = !usesDomain(t);
+  }
+  function refreshAgency(){
+    const a = agencyById($("agency").value);
+    $("agencyHint").textContent = a && a.note ? a.note : "";
+  }
+  $("tpl").addEventListener("change", refreshTemplate);
+  $("agency").addEventListener("change", refreshAgency);
+
+  function fill(str, map){ return Object.keys(map).reduce((s,k)=> s.split("{{"+k+"}}").join(map[k]), str); }
+
+  function generate(){
+    const t = tplById($("tpl").value);
+    const a = agencyById($("agency").value);
+    const name = $("name").value.trim() || "[your name]";
+    const email = $("email").value.trim() || "[your email]";
+    const addr = $("addr").value.trim();
+    const domain = $("domain").value.trim() || "[domain]";
+    const today = new Date().toLocaleDateString("en-US", {year:"numeric", month:"long", day:"numeric"});
+    const map = { NAME:name, EMAIL:email, ADDRESS:addr, DATE:today, AGENCY:a.name, DOMAIN:domain };
+
+    const lines = [];
+    lines.push(name);
+    if(addr) lines.push(addr);
+    lines.push(email);
+    lines.push(today);
+    lines.push("");
+    lines.push("FOIA Officer");
+    lines.push(a.name);
+    lines.push("(submitted via FOIA.gov)");
+    lines.push("");
+    lines.push(fill(t.subject, map));
+    lines.push("");
+    lines.push("Dear FOIA Officer,");
+    lines.push("");
+    lines.push("This is a request under the " + FOIA.meta.statute + ".");
+    lines.push("");
+    lines.push(fill(t.records, map));
+    lines.push("");
+    if(t.search_scope){ lines.push(fill(t.search_scope, map)); lines.push(""); }
+    lines.push(FOIA.boilerplate.burden_carveout);
+    lines.push("");
+    if($("fee").checked){ lines.push(FOIA.boilerplate.fee_waiver); lines.push(""); }
+    if($("exp").checked){ lines.push(FOIA.boilerplate.expedited); lines.push(""); }
+    lines.push(FOIA.boilerplate.segregability);
+    lines.push("");
+    lines.push(FOIA.boilerplate.format);
+    lines.push("");
+    lines.push(fill(FOIA.boilerplate.closing, map));
+
+    $("out").value = lines.join("\n");
+    $("outWrap").style.display = "block";
+    $("copied").hidden = true;
+    $("out").scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+  $("gen").addEventListener("click", generate);
+
+  $("copy").addEventListener("click", async ()=>{
+    try { await navigator.clipboard.writeText($("out").value); $("copied").hidden=false; setTimeout(()=>$("copied").hidden=true, 2000); }
+    catch(e){ $("out").select(); document.execCommand("copy"); $("copied").hidden=false; }
+  });
+  $("dl").addEventListener("click", ()=>{
+    const blob = new Blob([$("out").value], {type:"text/plain"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "foia-request-" + $("tpl").value + ".txt";
+    a.click(); URL.revokeObjectURL(a.href);
+  });
+
+  refreshTemplate();
+</script>
+</body>
+</html>
